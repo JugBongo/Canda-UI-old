@@ -1,0 +1,58 @@
+:root {
+  --color-background:     rgba(255, 255, 255, 0.1);   /* App Background */
+  --color-background_2:   rgba(0, 0, 0, 0.3);         /* Element Background */
+  --color-border:         rgba(200, 200, 200, 0.8);
+  --color-border_2:       rgba(255, 255, 255, 0.8);   /* Hover */
+  --color-border_3:       rgba(255, 255, 255, 1);     /* Active */
+  --color-fill:           rgba(200, 200, 200, 0.2);   /* Button fill */
+  --color-primary:        #84da89;                    /* Details */
+  --color-secondary:      #aeaaae;                    /* Details Secondary */
+}
+
+.default {
+  --color-background:     rgba(255, 255, 255, 0.1);   /* App Background */
+  --color-background_2:   rgba(0, 0, 0, 0.3);         /* Element Background */
+  --color-border:         rgba(200, 200, 200, 0.8);
+  --color-border_2:       rgba(255, 255, 255, 0.8);   /* Hover */
+  --color-border_3:       rgba(255, 255, 255, 1);     /* Active */
+  --color-fill:           rgba(200, 200, 200, 0.2);   /* Button fill */
+  --color-primary:        #84da89;                    /* Details */
+  --color-secondary:      #aeaaae;                    /* Details Secondary */
+  --color-text:           rgba(255, 255, 255, 1);
+}
+
+.theme-ultDark {
+  --color-background:     rgba(0, 0, 0, 1);
+  --color-background_2:   rgba(0, 0, 0, 1);
+  --color-border:         rgba(200, 200, 200, 1);
+  --color-border_2:       rgba(255, 255, 255, 1);
+  --color-border_3:       rgba(150, 150, 150, 1);
+  --color-fill:           rgba(0, 0, 0, 1);
+  --color-primary:        #84da89;
+  --color-secondary:      #aeaaae;
+  --color-text:           rgba(255, 255, 255, 1);
+}
+
+.theme-ultLight {
+  --color-background:     rgba(200, 200, 200, 0.6);
+  --color-background_2:   rgba(200, 200, 200, 1);
+  --color-border:         rgba(200, 200, 200, 1);
+  --color-border_2:       rgba(255, 255, 255, 1);
+  --color-border_3:       rgba(150, 150, 150, 1);
+  --color-fill:           rgba(150, 150, 150, 1);
+  --color-primary:        #84da89;
+  --color-secondary:      #aeaaae;
+  --color-text:           rgba(0, 0, 0, 1);
+}
+
+.theme-GreenCDA {
+  --color-background:     rgba(0, 0, 0, 1);
+  --color-background_2:   rgba(0, 0, 0, 1);
+  --color-border:         rgba(150, 255, 150, 1);
+  --color-border_2:       rgba(100, 255, 100, 1);
+  --color-border_3:       rgba(0, 255, 0, 1);
+  --color-fill:           rgba(0, 0, 0, 1);
+  --color-primary:        #84da89;
+  --color-secondary:      #aeaaae;
+  --color-text:           rgba(150, 255, 150, 1);
+}

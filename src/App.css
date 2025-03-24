@@ -16,6 +16,8 @@
   src: url('./fonts/Montserrat-Regular.ttf');
 }
 
+body::-webkit-scrollbar, body::-webkit-scrollbar-button { display: none; }
+
 /* Theme Variables */
 @theme {
   --font-montserrat: Montserrat, sans-serif;
@@ -42,6 +44,7 @@
 }
 
 
+
 /* Root Styles */
 :root {
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
@@ -51,13 +54,21 @@
   color: #0f0f0f;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  border-radius: 10px;
+  border-radius: 15px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+  --color-background:     rgba(255, 255, 255, 0.1);   /* App Background */
+  --color-background_2:   rgba(0, 0, 0, 0.3);         /* Element Background */
+  --color-border:         rgba(200, 200, 200, 0.8);
+  --color-border_2:       rgba(255, 255, 255, 0.8);   /* Hover */
+  --color-border_3:       rgba(255, 255, 255, 1);     /* Active */
+  --color-fill:           rgba(255, 255, 255, 0.5);   /* Button fill */
+  --color-primary:        #84da89;                    /* Details */
+  --color-secondary:      #aeaaae;                    /* Details Secondary */
 }
 
-/* Dark Mode */
+/* Dark Mode (NOT BEING USED) */
 @media (prefers-color-scheme: dark) {
   :root {
     color: #f6f6f6;
@@ -72,9 +83,9 @@ html {
   padding: 0;
   background-color: transparent !important;
   background: rgba(0, 0, 0, 0.7);
-  border-radius: 10px;
+  border-radius: 15px;
   border: none;
-  border-top-left-radius: 10px;
+  border-top-left-radius: 15px;
 }
 
 /* Main Container */
@@ -85,6 +96,9 @@ main {
   justify-content: center;
   min-height: 100vh;
   flex-grow: 1 !important;
+  background: var(--color-background);
+  border-radius: 15px !important;
+  border: 1px solid var(--color-border) !important;
 }
 
 .tab {
@@ -106,6 +120,8 @@ main {
   position: fixed;
   top: 0;
   z-index: 1000;
+  background: var(--color-background_2) !important;
+  border: 1px solid var(--color-border);
 }
 
 /* Main Content */
@@ -116,14 +132,32 @@ main {
   align-items: flex-start;
   flex-direction: column;
   height: calc(100% - 100px);
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
 }
 
 .full-ass-bar {
   width: calc(100% - 12px);
+  background: var(--color-background_2);
+  border: 1px solid var(--color-border);
 }
 
 .monaco-editor {
   outline: 0 !important;
+}
+
+.button-element {
+  border: 1px solid var(--color-border);
+  background: var(--color-fill);
+  transition: all 0.3s ease-in-out;
+}
+
+.button-element:hover {
+  border: 1px solid var(--color-border_2);
+}
+
+.button-element:active {
+  border: 1px solid var(--color-border_3);
 }
 
 /* Editor Container */
@@ -148,6 +182,10 @@ main {
   margin-top: 2px;
   margin-right: 5px;
   margin-bottom: 5px;
+}
+
+.text-element {
+  color: var(--color-text);
 }
 
 /* Root and Main Overflow */
@@ -195,12 +233,10 @@ main {
 }
 
 .tab {
-  transition: width 0.3s ease, opacity 0.3s ease, transform 0.3s ease, border 0.3s ease;
+  transition: width 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
-.tab:hover {
-  transform: scale(1.01);
-}
+
 
 
 
@@ -271,6 +307,7 @@ main {
 }
 
 
+/* ----------------------------------------- */
 
 
 /* From Uiverse.io by TimTrayler */ 

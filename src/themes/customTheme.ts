@@ -57,7 +57,7 @@ const customTheme: Monaco.editor.IStandaloneThemeData = {
   ],
   colors: {
     "editor.foreground": "#e0e0e0",                // Light text
-    "editor.background": "#1a1a1ab3",                // Dark background to match your app
+    "editor.background": "#1a1a1a99",                // Dark background to match your app
     "editor.selectionBackground": "#44444480",     // Semi-transparent selection
     "editor.lineHighlightBackground": "#33333380", // Highlighted line background
     "editorCursor.foreground": "#ffffff",          // Bright white cursor

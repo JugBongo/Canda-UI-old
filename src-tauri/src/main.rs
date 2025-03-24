@@ -2,18 +2,17 @@
 
 use libc;
 use obfstr::obfstr;
+use std::io::{self, Write};
 use std::process;
 use tauri::Listener;
 use tauri::Manager;
 use window_vibrancy::{apply_vibrancy, NSVisualEffectMaterial, NSVisualEffectState};
 
 fn main() {
-    use std::io::{self, Write};
-
     std::thread::spawn(|| loop {
         protect_memory();
         if detect_debugger() || check_environment() {
-            println!("Decompiler detected! Get a load of this nigga!");
+            println!("Decompiler detected, exiting... (1)");
             io::stdout().flush().unwrap();
             process::exit(1);
         }
@@ -24,12 +23,10 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .setup(|app| {
-            // Get the main window of the application
             let window = app.get_webview_window(obfstr!("main")).unwrap();
 
             #[cfg(target_os = "macos")]
             {
-                // Apply vibrancy effect to the window on macOS
                 apply_vibrancy(
                     &window,
                     NSVisualEffectMaterial::HudWindow,
@@ -58,26 +55,24 @@ fn main() {
 #[cfg(target_os = "macos")]
 fn detect_debugger() -> bool {
     use libc::{c_void, ptrace, sysctl, PT_DENY_ATTACH};
-    use std::io::{self, Write};
     use std::ptr;
-
-    // Prevent debugging / decompiling by calling ptrace with PT_DENY_ATTACH
-    unsafe {
-        ptrace(PT_DENY_ATTACH, 0, ptr::null_mut(), 0);
-    }
 
     unsafe {
         if ptrace(PT_DENY_ATTACH, 0, ptr::null_mut(), 0) == -1 {
-            println!("Decompiler detected! Get a load of this nigga!");
+            println!("Decompiler detected, exiting... (2)");
             io::stdout().flush().unwrap();
             std::thread::sleep(std::time::Duration::from_secs(1));
             return true;
         }
     }
 
-    // Fallback: Check using sysctl
     let mut size = 0_usize;
-    let mut mib: [i32; 4] = [6, 1, 14, process::id() as i32];
+    let mut mib: [i32; 4] = [
+        libc::CTL_KERN,
+        libc::KERN_PROC,
+        libc::KERN_PROC_PID,
+        process::id() as i32,
+    ];
 
     unsafe {
         sysctl(
@@ -114,29 +109,22 @@ fn detect_debugger() -> bool {
     true
 }
 
-/*
-fn obfuscate_string(s: &str) -> String {
-    let key = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap()
-        .as_secs() as u8;
-
-    s.bytes()
-        .map(|b| b ^ key)
-        .map(|b| format!("\\x{:02x}", b))
-        .collect()
-}
-*/
-
-// Check execution environment
-
 #[cfg(target_os = "macos")]
 fn check_environment() -> bool {
     use std::process::Command;
 
     let suspicious_processes = [
-    "Binary Ninja", "Hopper", "ida64", "ida32", "Ghidra", "lldb", "gdb", "radare2", "strace", "dtrace"
-];
+        "Binary Ninja",
+        "Hopper",
+        "ida64",
+        "ida32",
+        "Ghidra",
+        "lldb",
+        "gdb",
+        "radare2",
+        "strace",
+        "dtrace",
+    ];
 
     if let Ok(output) = Command::new("ps").arg("aux").output() {
         let process_list = String::from_utf8_lossy(&output.stdout);
@@ -152,6 +140,8 @@ fn check_environment() -> bool {
 #[cfg(target_os = "macos")]
 use libc::mlockall;
 pub fn protect_memory() {
-    unsafe { mlockall(libc::MCL_CURRENT | libc::MCL_FUTURE); }
+    unsafe {
+        mlockall(libc::MCL_CURRENT | libc::MCL_FUTURE);
+    }
 }
 

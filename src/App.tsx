@@ -6,6 +6,7 @@ import { Minus, Maximize2, X, AlertTriangle, Unplug, ChevronRight, Delete, Play,
 import "./App.css";
 import "./output.css";
 import "./input.css";
+import "./themes.css"
 
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs';
@@ -16,12 +17,30 @@ function App() {
   let editorContainer: HTMLDivElement | null = null;
   const [activeTab, setActiveTab] = createSignal(0);
   const [tabs, setTabs] = createSignal<{ content: string, closing: boolean, opening: boolean }[]>([
-    { content: "-- hello!", closing: false, opening: false },
+    { content: "-- Canda on top!!!", closing: false, opening: false },
   ]);
+
   const [editorContent, setEditorContent] = createSignal("");
   const [nextTabKey, setNextTabKey] = createSignal(1);
   const [statusMessage, setStatusMessage] = createSignal<string | null>(null);
   const [settingsOpen, setSettingsOpen] = createSignal(false);
+  const [currentTheme, setCurrentTheme] = createSignal("default");
+
+  const switchTheme = (theme: string) => {
+    document.documentElement.classList.remove(
+      "theme-ultDark",
+      "theme-ultLight",
+      "theme-GreenCDA"
+    );
+
+    if (theme !== "default") {
+      document.documentElement.classList.add(`theme-${theme}`);
+    }
+
+    localStorage.setItem("theme", theme);
+    setCurrentTheme(theme);
+  };
+
 
   const showStatusMessage = (message: string) => {
     setStatusMessage(message);
@@ -31,7 +50,7 @@ function App() {
   };
 
   const setupTitlebarButtons = async () => {
-    const appWindow = await getCurrentWindow();
+    const appWindow = getCurrentWindow();
     const buttons = [
       { id: 'titlebar-minimize', action: () => appWindow.minimize() },
       { id: 'titlebar-maximize', action: () => appWindow.toggleMaximize() },
@@ -96,7 +115,7 @@ function App() {
           i === activeTab() ? { ...tab, content: editorContent() } : tab
         );
 
-        const newTab = { content: `-- hello!`, closing: false, opening: true, key: nextTabKey() };
+        const newTab = { content: `-- Canda on top!!!`, closing: false, opening: true, key: nextTabKey() };
         setTabs([...updatedTabs, newTab]);
         setNextTabKey(nextTabKey() + 1);
 
@@ -179,6 +198,7 @@ function App() {
 
   onMount(async () => {
     await setupTitlebarButtons();
+    let buttonCleanups: (() => void)[] = [];
 
     Monaco.editor.defineTheme("customTheme", customTheme);
     Monaco.editor.setTheme("customTheme");
@@ -204,9 +224,12 @@ function App() {
       });
       resizeObserver.observe(editorContainer);
 
+      const savedTheme = localStorage.getItem("theme") || "default";
+      switchTheme(savedTheme);
+
       onCleanup(() => {
-        resizeObserver.disconnect();
-        instance.dispose();
+        buttonCleanups.forEach(cleanup => cleanup());
+        buttonCleanups = [];
       });
     }
   });
@@ -232,283 +255,293 @@ function App() {
   const [activeSettingsTab, setActiveSettingsTab] = createSignal(1);
 
   return (
-    <main class="flex flex-col w-full h-screen max-h-screen select-none inset-shadow-sm" id="main">
-      <div class="flex flex-col w-full h-screen max-h-screen select-none inset-shadow-sm rounded-[15px] border-1 border-border1/80 bg-white/10">
-      {settingsOpen() && (
-        <div class="fixed inset-0 flex items-center justify-center bg-background1/70 z-50 rounded-[15px] transition-all duration-100">
-          <div class="bg-black/40 backdrop-blur-xs p-6 rounded-xl shadow-xl border border-white/20 w-5/6 h-5/6 settings-enter flex flex-col">
-            <h2 class="text-lg font-semibold text-white">Settings</h2>
-        
-            <div class="flex space-x-1 mt-4 w-full">
-        <button
-          class={`tab-btn px-4 py-2 w-full rounded-sm rounded-l-2xl border border-white/30 ${
-            activeSettingsTab() === 1 ? 'bg-zinc-700/50' : 'bg-black/20'
-          } text-white rounded-lg hover:bg-white/20 transition`}
-          onClick={() => setActiveSettingsTab(1)}
-        >
-          Main
-        </button>
-        <button
-          class={`tab-btn px-4 py-2 w-full rounded-sm border border-white/30 ${
-            activeSettingsTab() === 2 ? 'bg-zinc-700/50' : 'bg-black/20'
-          } text-white rounded-lg hover:bg-white/20 transition`}
-          onClick={() => setActiveSettingsTab(2)}
-        >
-          Security
-        </button>
-        <button
-          class={`tab-btn px-4 py-2 w-full rounded-sm border border-white/30 ${
-            activeSettingsTab() === 3 ? 'bg-zinc-700/50' : 'bg-black/20'
-          } text-white rounded-lg hover:bg-white/20 transition`}
-          onClick={() => setActiveSettingsTab(3)}
-        >
-          Appearance
-        </button>
-        <button
-          class={`tab-btn px-4 py-2 w-full rounded-r-2xl rounded-sm border border-white/30 ${
-            activeSettingsTab() === 4 ? 'bg-zinc-700/50' : 'bg-black/20'
-          } text-white rounded-lg hover:bg-white/20 transition`}
-          onClick={() => setActiveSettingsTab(4)}
-        >
-          Advanced
-        </button>
+    <main class="item-1 flex flex-col w-full h-screen max-h-screen select-none inset-shadow-sm overflow-hidden" id="main">
+      <div class="flex flex-col w-full h-screen max-h-screen select-none inset-shadow-sm">
+        {settingsOpen() && (
+          <div class="fixed inset-0 flex items-center justify-center bg-background1/70 z-50 rounded-[15px] transition-all duration-100">
+            <div class="bg-black/40 backdrop-blur-xs p-6 rounded-xl shadow-xl border border-white/20 w-5/6 h-5/6 settings-enter flex flex-col">
+              <h2 class="text-lg font-semibold text-white">Settings</h2>
+
+              <div class="flex space-x-1 mt-4 w-full">
+                <button
+                  class={`tab-btn px-4 py-2 w-full rounded-sm rounded-l-2xl border border-white/30 ${activeSettingsTab() === 1 ? 'bg-zinc-700/50' : 'bg-black/20'
+                    } text-white rounded-lg hover:bg-white/20 transition`}
+                  onClick={() => setActiveSettingsTab(1)}
+                >
+                  Main
+                </button>
+                <button
+                  class={`tab-btn px-4 py-2 w-full rounded-sm border border-white/30 ${activeSettingsTab() === 2 ? 'bg-zinc-700/50' : 'bg-black/20'
+                    } text-white rounded-lg hover:bg-white/20 transition`}
+                  onClick={() => setActiveSettingsTab(2)}
+                >
+                  Security
+                </button>
+                <button
+                  class={`tab-btn px-4 py-2 w-full rounded-sm border border-white/30 ${activeSettingsTab() === 3 ? 'bg-zinc-700/50' : 'bg-black/20'
+                    } text-white rounded-lg hover:bg-white/20 transition`}
+                  onClick={() => setActiveSettingsTab(3)}
+                >
+                  Appearance
+                </button>
+                <button
+                  class={`tab-btn px-4 py-2 w-full rounded-r-2xl rounded-sm border border-white/30 ${activeSettingsTab() === 4 ? 'bg-zinc-700/50' : 'bg-black/20'
+                    } text-white rounded-lg hover:bg-white/20 transition`}
+                  onClick={() => setActiveSettingsTab(4)}
+                >
+                  Advanced
+                </button>
+              </div>
+
+              <div class="flex-grow mt-4 rounded-lg overflow-scroll">
+                {activeSettingsTab() === 1 && (
+                  <div class="text-white">
+                    {/* Main Settings Content */}
+                    <div class="flex flex-col space-y-1">
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-t-2xl rounded-b-sm p-2">
+                        <p>Auto Execute</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
+                        <p>HWID Spoofer</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
+                        <p>Dump all Scripts on Join</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
+                        <p>Script Manager</p>
+                        <label class="Chevr ml-auto mr-3">
+                          <ChevronRight size={22} strokeWidth={1.2} />
+                        </label>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-b-2xl rounded-t-sm p-2">
+                        <p>Error Handler</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeSettingsTab() === 2 && (
+                  <div class="text-white">
+                    {/* Security Settings Content */}
+                    <div class="flex flex-col space-y-1">
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-t-2xl rounded-b-sm p-2">
+                        <p>Allow File System</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
+                        <p>Allow HTTP Traffic</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
+                        <p>Queue on teleport query</p>
+                        <label class="switch ml-auto">
+                          <input type="checkbox" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeSettingsTab() === 3 && (
+                  <div class="text-white">
+                    {/* Appearance Settings Content */}
+                    <div class="flex flex-col space-y-1">
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-b-sm rounded-t-2xl p-2 text-center cursor-pointer" onClick={() => switchTheme("default")}>
+                        <p class="text-center m-auto select-none">Default</p>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2 text-center cursor-pointer" onClick={() => switchTheme("ultDark")}>
+                        <p class="text-center m-auto select-none">ultDark</p>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2 text-center cursor-pointer" onClick={() => switchTheme("ultLight")}>
+                        <p class="text-center m-auto select-none">ultLight</p>
+                      </div>
+                      <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-t-sm rounded-b-2xl p-2 text-center cursor-pointer" onClick={() => switchTheme("GreenCDA")}>
+                        <p class="text-center m-auto select-none">GreenCDA</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeSettingsTab() === 4 && (
+                  <div class="text-white">
+                    {/* Advanced Settings Content */}
+                    Advanced Settings
+                  </div>
+                )}
+              </div>
+
+              <button
+                class="mt-2 px-4 py-2 bg-black/20 text-white rounded-2xl border border-white/30 hover:bg-white/20 transition"
+                onClick={() => {
+                  const el = document.querySelector('.settings-enter');
+                  if (el) {
+                    el.classList.replace('settings-enter', 'settings-exit');
+                    setTimeout(() => setSettingsOpen(false), 200);
+                  }
+                }}
+              >
+                Close
+              </button>
             </div>
-        
-            <div class="flex-grow mt-4 rounded-lg overflow-scroll">
-        {activeSettingsTab() === 1 && (
-          <div class="text-white">
-            {/* Main Settings Content */}
-            <div class="flex flex-col space-y-1">
-              <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-t-2xl rounded-b-sm p-2">
-          <p>Auto Execute</p>
-          <label class="switch ml-auto">
-            <input type="checkbox" />
-            <span class="slider"></span>
-          </label>
-              </div>
-              <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
-          <p>HWID Spoofer</p>
-          <label class="switch ml-auto">
-            <input type="checkbox" />
-            <span class="slider"></span>
-          </label>
-              </div>
-              <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
-          <p>Dump all Scripts on Join</p>
-          <label class="switch ml-auto">
-            <input type="checkbox" />
-            <span class="slider"></span>
-          </label>
-              </div>
-              <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-sm p-2">
-          <p>Script Manager</p>
-          <label class="Chevr ml-auto mr-3">
-            <ChevronRight size={22} strokeWidth={1.2} />
-          </label>
-              </div>
-              <div class="flex flex-row w-full bg-black/40 border border-white/30 rounded-b-2xl rounded-t-sm p-2">
-          <p>Error Handler</p>
-          <label class="switch ml-auto">
-            <input type="checkbox" />
-            <span class="slider"></span>
-          </label>
+          </div>
+        )}
+
+
+        {statusMessage() && (
+          <div class="fixed bottom-[67px] min-w-fit transform -translate-x-1/2 z-50 status-message-enter cursor-default" style="left: calc(100% - 105px);">
+            <div class="bg-black/60 border border-white/30 rounded-[5px] px-4 py-2 shadow-lg">
+              <div class="text-white/90 font-montserrat text-sm flex items-center">
+                <AlertTriangle class="mr-2" size={16} strokeWidth={2} color="white" />
+                {statusMessage()}
               </div>
             </div>
           </div>
         )}
-        {activeSettingsTab() === 2 && (
-          <div class="text-white">
-            {/* Security Settings Content */}
-            Security Settings
+
+
+        <div
+          class="title-bar rounded-[10px] text-white text-sm font-medium flex items-center justify-center select-none z-30 transition-all"
+          style={{ "-webkit-app-region": "drag" }}
+          data-tauri-drag-region
+        >
+          <p class="text-element z-40 cursor-default text-md ml-3 font-montserrat">Canda</p>
+          <div class="flex-grow"></div>
+          <div class="pr-2 z-40" id="titlebar-minimize">
+            <Minus class="pr-2 transform-gpu transition-all hover:stroke-yellow-300 duration-100" size={24} strokeWidth={1.2} color="white" />
           </div>
-        )}
-        {activeSettingsTab() === 3 && (
-          <div class="text-white">
-            {/* Appearance Settings Content */}
-            Appearance Settings
+          <div id="titlebar-maximize">
+            <Maximize2 class="pr-2 transform-gpu transition-all hover:stroke-white/60 duration-100" size={24} strokeWidth={1.2} color="white" />
           </div>
-        )}
-        {activeSettingsTab() === 4 && (
-          <div class="text-white">
-            {/* Advanced Settings Content */}
-            Advanced Settings
+          <div id="titlebar-close">
+            <X class="pr-2 transform-gpu transition-all hover:stroke-red-500 duration-100" size={28} strokeWidth={1.2} color="white" />
           </div>
-        )}
+        </div>
+
+
+        <div class="main-content mt-10 mr-[5px] ml-[5px] flex flex-col relative select-none rounded-[15px] bg-white/0">
+          <div class="content flex flex-col w-full h-full rounded-[10px] min-h-0">
+
+            <div class="editor-1 relative flex-grow overflow-hidden rounded-[10px] select-none flex flex-col min-h-0">
+
+              <div ref={(el) => (editorContainer = el)} class="flex-grow overflow-hidden rounded-[10px]"></div>
             </div>
-        
-            <button
-        class="mt-2 px-4 py-2 bg-black/20 text-white rounded-2xl border border-white/30 hover:bg-white/20 transition"
-        onClick={() => {
-          const el = document.querySelector('.settings-enter');
-          if (el) {
-            el.classList.replace('settings-enter', 'settings-exit');
-            setTimeout(() => setSettingsOpen(false), 200);
-          }
-        }}
-            >
-        Close
-            </button>
           </div>
         </div>
-      )}
 
 
-      {statusMessage() && (
-        <div class="fixed bottom-[67px] min-w-fit transform -translate-x-1/2 z-50 status-message-enter cursor-default" style="left: calc(100% - 105px);">
-        <div class="bg-black/60 border border-white/30 rounded-[5px] px-4 py-2 shadow-lg">
-          <div class="text-white/90 font-montserrat text-sm flex items-center">
-          <AlertTriangle class="mr-2" size={16} strokeWidth={2} color="white" />
-          {statusMessage()}
-          </div>
-        </div>
-        </div>
-      )}
-
-
-      <div
-        class="title-bar bg-black/30 rounded-full text-white text-sm font-medium flex items-center justify-center select-none z-30 transition-all active:scale-99"
-        style={{ "-webkit-app-region": "drag" }}
-        data-tauri-drag-region
-      >
-        <p class="z-40 cursor-default text-md ml-3 font-montserrat text-white">Canda</p>
-        <div class="flex-grow"></div>
-        <div class="pr-2 z-40" id="titlebar-minimize">
-        <Minus class="pr-2 transform-gpu transition-all hover:stroke-yellow-300 duration-100" size={24} strokeWidth={1.2} color="white" />
-        </div>
-        <div id="titlebar-maximize">
-        <Maximize2 class="pr-2 transform-gpu transition-all hover:stroke-white/60 duration-100" size={24} strokeWidth={1.2} color="white" />
-        </div>
-        <div id="titlebar-close"></div>
-        <div id="titlebar-close">
-          <X class="pr-2 transform-gpu transition-all hover:stroke-red-500 duration-100" size={28} strokeWidth={1.2} color="white" />
-        </div>
-      </div>
-
-
-      <div class="main-content mt-10 mr-[5px] ml-[5px] flex flex-col relative select-none rounded-[10px] bg-white/0">
-        <div class="content flex flex-col w-full h-full rounded-[10px] min-h-0">
-
-        <div class="editor-1 relative flex-grow overflow-hidden rounded-b-[8px] rounded-t-[8px] select-none flex flex-col min-h-0">
-
-        <div ref={(el) => (editorContainer = el)} class="flex-grow overflow-hidden rounded-b-[6px] rounded-t-[6px]"></div>
-        </div>
-        </div>
-      </div>
-
-      
-      <div class="full-ass-bar flex flex-row items-center m-auto mb-[5px] rounded-full bg-black/30">
-      <div class="flex max-h-12 justify-center items-center space-x-3 z-10 transition-all duration-300">
-            <div class="button-container p-1.5 flex w-40 h-12 items-center space-x-1 transition-all duration-300">
-              <div class="w-full h-full rounded-l-[100px] rounded-r-[20px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 hover:scale-105 active:scale-95">
+        <div class="full-ass-bar flex flex-row overflow-hidden items-center m-auto mb-[6px] rounded-[10px] bg-black/30">
+          <div class="flex max-h-12 justify-center items-center space-x-3 z-10 transition-all duration-300">
+            <div class="button-container p-[6px] flex w-40 h-12 items-center space-x-1 transition-all duration-300">
+              <div class="button-element w-full h-full rounded-[4px] p-[1px]">
                 <button class="w-full h-full flex items-center justify-center rounded-l-[100px] rounded-r-[20px] transition cursor-pointer" onClick={() => showStatusMessage("Roblox not found...")}>
                   <Unplug size={22} strokeWidth={1.2} />
                 </button>
               </div>
-                <div class="w-full h-full rounded-[4px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 hover:scale-105 active:scale-95">
+              <div class="button-element w-full h-full rounded-[4px] p-[1px]">
                 <button
                   class="w-full h-full flex items-center justify-center rounded-[4px] transition cursor-pointer"
                   onClick={() => {
-                  const instance = editorInstance();
-                  if (instance) {
-                    instance.setValue("");
-                    setEditorContent("");
-                  }
+                    const instance = editorInstance();
+                    if (instance) {
+                      instance.setValue("");
+                      setEditorContent("");
+                    }
                   }}
                 >
                   <Delete size={22} strokeWidth={1.2} />
                 </button>
-                </div>
-              <div class="w-full h-full rounded-r-[100px] rounded-l-[20px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 hover:scale-105 active:scale-95">
+              </div>
+              <div class="button-element w-full h-full rounded-[4px] p-[1px]">
                 <button class="w-full h-full flex items-center justify-center rounded-r-[100px] rounded-l-[20px] transition cursor-pointer">
                   <Play size={22} strokeWidth={1.2} />
                 </button>
               </div>
             </div>
           </div>
-            <div
+          <div
             class="bar flex w-full transition-all duration-300"
-            >
+          >
             <div
               classList={{
-              'min-w-40 flex h-12 space-x-1 p-1.5 transition-all duration-300': true,
+                'min-w-40 flex h-12 space-x-1 p-1.5 transition-all duration-300': true,
               }}
             >
-              <div class="w-full h-full rounded-l-[100px] rounded-r-[20px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 hover:scale-105 active:scale-95">
-              <button class="w-full h-full flex items-center justify-center rounded-l-[100px] rounded-r-[20px] transition cursor-pointer" onClick={openFile}>
-                <Folder size={22} strokeWidth={1.2} />
-              </button>
+              <div class="button-element w-full h-full rounded-[4px] p-[1px]">
+                <button class="w-full h-full flex items-center justify-center rounded-l-[100px] rounded-r-[20px] transition cursor-pointer" onClick={openFile}>
+                  <Folder size={22} strokeWidth={1.2} />
+                </button>
               </div>
-              <div class="w-full h-full rounded-r-[3px] rounded-l-[3px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 hover:scale-105 active:scale-95">
-              <button class="w-full h-full flex items-center justify-center rounded-r-[3px] rounded-l-[3px] transition cursor-pointer" onClick={saveFile}>
-                <Save size={22} strokeWidth={1.2} />
-              </button>
+              <div class="button-element w-full h-full rounded-[4px] p-[1px]">
+                <button class="w-full h-full flex items-center justify-center rounded-r-[3px] rounded-l-[3px] transition cursor-pointer" onClick={saveFile}>
+                  <Save size={22} strokeWidth={1.2} />
+                </button>
               </div>
-              <div class="w-full h-full rounded-r-[100px] rounded-l-[20px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-300 hover:scale-105 active:scale-95">
-              <button class="w-full h-full flex items-center justify-center rounded-r-[100px] rounded-l-[20px] transition cursor-pointer" onClick={() => setSettingsOpen(true)}>
-                <Bolt size={22} strokeWidth={1.2} />
-              </button>
+              <div class="button-element w-full h-full rounded-[4px] p-[1px]">
+                <button class="w-full h-full flex items-center justify-center rounded-r-[100px] rounded-l-[20px] transition cursor-pointer" onClick={() => setSettingsOpen(true)}>
+                  <Bolt size={22} strokeWidth={1.2} />
+                </button>
               </div>
             </div>
 
-            <div
-              classList={{
-              'w-full flex h-12 space-x-4 gap-[4px] p-1.5 pl-1.5 transition-all duration-300': true,
-              }}
-            >
-              {tabs().map((tab, index) => (
+
+
+            <div class="googoo-bar w-full overflow-x-auto scrollbar-hide h-12 p-1.5" style="margin-right: 50px;">
+              <div class="fuck flex-nowrap inline-flex whitespace-nowrap h-full scrollbar-hide w-full max-h-12 space-x-4 gap-[4px] z-10">
+                {tabs().map((tab, index) => (
+                  <div
+                    class={`tab relative cursor-pointer w-full min-w-[100px] text-center rounded-[5px] ${activeTab() === index ? 'border-white/90' : ''} ${tab.closing ? 'tab-closing' : ''} ${tab.opening ? 'tab-opening' : ''}`}
+                    onClick={() => handleTabClick(index)}
+                  >
+                    <div class={`w-full h-full rounded-[4px] button-element p-[1px] ${activeTab() === index ? '' : ''}`}>
+                      <button class={`w-full h-full flex items-center justify-center transition cursor-pointer ${index === 0 ? 'rounded-l-[100px] rounded-r-[20px]' : 'rounded-[4px]'}`}>
+                        <text class="text-white">Tab {index + 1}</text>
+                      </button>
+                    </div>
+                    <div
+                      class="close-tab absolute top-0 right-0 mt-2 mr-2 ml-1 cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        closeTab(index);
+                      }}
+                    >
+                      <X size={20} strokeWidth={1.2} />
+                    </div>
+                  </div>
+                ))}
+              </div>
               <div
-                classList={{
-                'tab relative cursor-pointer w-full text-center rounded-[5px] transition-all duration-200': true,
-                '': activeTab() === index,
-                'tab-closing': tab.closing,
-                'tab-opening': tab.opening,
-                }}
-                style={{
-                'border-radius': index === 0 ? '100px 20px 20px 100px' : '5px',
-                }}
-                onClick={() => handleTabClick(index)}
+                class="add-tab absolute bottom-0 right-0 h-[36px] mr-[13px] mb-[13px] cursor-pointer flex-grow-0 text-center active:scale-95 transition-all duration-200 rounded-[4px]"
+                onClick={addTab}
               >
-                <div
-                classList={{
-                  'w-full h-full border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 active:scale-98' : true,
-                  'rounded-l-[100px] rounded-r-[20px]': index === 0,
-                  'rounded-[4px]': index !== 0,
-                }}
-                >
-                <button
-                  classList={{
-                  'w-full h-full flex items-center justify-center transition cursor-pointer': true,
-                  'rounded-l-[100px] rounded-r-[20px]': index === 0,
-                  'rounded-[4px]': index !== 0,
-                  }}
-                >
-                  <text class="text-white">Tab {index + 1}</text>
-                </button>
-                </div>
-                <div
-                class="close-tab absolute top-0 right-0 mt-2 mr-2 cursor-pointer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeTab(index);
-                }}
-                >
-                <X size={20} strokeWidth={1.2} />
+                <div class="button-element w-10 h-full rounded-[4px] backdrop-blur-xs p-[1px]">
+                  <button class="w-full h-full flex items-center justify-center rounded-r-[100px] rounded-l-[20px] transition cursor-pointer">
+                    <Plus size={20} strokeWidth={1.2} />
+                  </button>
                 </div>
               </div>
-              ))}
-              <div
-              class="add-tab cursor-pointer flex-grow-0 text-center active:scale-95 transition-all duration-200 rounded-r-[100px] rounded-l-[20px]"
-              onClick={addTab}
-              >
-              <div class="w-10 h-full rounded-r-[100px] rounded-l-[20px] border border-white/50 bg-white/10 p-[1px] shadow-md shadow-black/60 transition-all duration-250 hover:scale-105 active:scale-95">
-                <button class="w-full h-full flex items-center justify-center rounded-r-[100px] rounded-l-[20px] transition cursor-pointer">
-                <Plus size={20} strokeWidth={1.2} />
-                </button>
-              </div>
-              </div>
-            </div>
             </div>
           </div>
+        </div>
       </div>
     </main>
   );
