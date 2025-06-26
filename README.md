@@ -1,6 +1,8 @@
 # Canda Editor Interface Documentation  
 **Version 1.0**  
 
+## OLD / NOW OPEN SOURCE
+
 ---
 
 ## Table of Contents  
